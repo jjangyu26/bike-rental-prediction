@@ -3,6 +3,10 @@ import joblib
 import pandas as pd
 from pathlib import Path
 
+from feature_b import compare_hours
+from feature_c import compare_weather
+
+# 모델 불러오기
 BASE_DIR = Path(__file__).resolve().parent.parent
 MODEL_PATH = BASE_DIR / "models" / "bike_model.joblib"
 
@@ -69,44 +73,20 @@ def get_input():
 def feature_a():
     print("\n[기능 1] 자전거 대여량 예측")
     values = get_input()
-    print(f"\n예상 자전거 대여량: 약 {predict(values)}대")
+    result = predict(values)
+    print(f"\n예상 자전거 대여량: 약 {result}대")
 
 
 def feature_b():
     print("\n[기능 2] 시간대별 대여량 비교")
     values = get_input()
-
-    results = []
-    for hour in range(24):
-        values[3] = hour
-        results.append((hour, predict(values)))
-
-    results.sort(key=lambda x: x[1], reverse=True)
-
-    print("\n대여량이 많은 시간대 TOP 5")
-    for hour, count in results[:5]:
-        print(f"{hour}시: 약 {count}대")
+    compare_hours(model, features, values)
 
 
 def feature_c():
     print("\n[기능 3] 날씨별 대여량 비교")
     values = get_input()
-
-    weather_names = {
-        1: "맑음",
-        2: "안개 및 흐림",
-        3: "약한 비 및 눈",
-        4: "심한 악천후"
-    }
-
-    results = []
-    for weather in range(1, 5):
-        values[7] = weather
-        results.append((weather, predict(values)))
-
-    print("\n날씨별 예상 대여량")
-    for weather, count in results:
-        print(f"{weather_names[weather]}: 약 {count}대")
+    compare_weather(model, features, values)
 
 
 def main():
