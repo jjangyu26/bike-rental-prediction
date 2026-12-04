@@ -2,22 +2,23 @@
 import pandas as pd
 
 
-def compare_hours(model, features, values):
-    """하루 24시간의 예상 자전거 대여량 비교"""
+def compare_weather(model, features, values):
+    """네 가지 날씨 조건에 따른 예상 자전거 대여량 비교"""
 
-    results = []
+    weather_names = {
+        1: "맑음",
+        2: "안개 및 흐림",
+        3: "약한 비 및 눈",
+        4: "심한 악천후"
+    }
 
-    for hour in range(24):
+    print("\n날씨별 예상 대여량")
+
+    for weather in range(1, 5):
         test_values = values.copy()
-        test_values[3] = hour
+        test_values[7] = weather
 
         df = pd.DataFrame([test_values], columns=features)
         count = max(0, round(model.predict(df)[0]))
 
-        results.append((hour, count))
-
-    results.sort(key=lambda x: x[1], reverse=True)
-
-    print("\n대여량이 많은 시간대 TOP 5")
-    for hour, count in results[:5]:
-        print(f"{hour}시: 약 {count}대")
+        print(f"{weather_names[weather]}: 약 {count}대")
